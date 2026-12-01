@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>จดหมายรักถึงคนพิเศษ 💌</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทยสุดน่ารักจาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Mali:ital,wght@0,400;0,600;0,700;1,400&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-pink: #fff0f5;
+            --env-front: #ffccd5;
+            --env-flap: #ffb3c1;
+            --env-side: #ff8fa3;
+            --env-inside: #c9184a;
+            --accent-red: #ff4d6d;
+            --paper-cream: #fffdf9;
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #ffe5ec 0%, #fff0f3 50%, #f8edeb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-cute {
+            font-family: 'Mali', cursive;
+        }
+
+        .font-handwriting {
+            font-family: 'Itim', cursive;
+        }
+
+        /* พื้นหลังหัวใจลอยเบาๆ */
+        .bg-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp linear infinite;
+            opacity: 0.45;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.5;
+            }
+            85% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(360deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* โครงสร้างซองจดหมาย 3 มิติ */
+        .envelope-stage {
+            perspective: 1200px;
+            width: 100%;
+            max-width: 340px;
+            height: 220px;
+            margin: 0 auto;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .envelope-stage:hover:not(.opened) {
+            transform: translateY(-6px) scale(1.02);
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: var(--env-inside);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(255, 77, 109, 0.22), 0 5px 15px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+        }
+
+        /* แผ่นกระดาษเล็กๆ ที่โผล่ตอนเปิดซอง */
+        .mini-letter-peek {
+            position: absolute;
+            bottom: 12px;
+            left: 5%;
+            width: 90%;
+            height: 85%;
+            background: var(--paper-cream);
+            border-radius: 12px;
+            z-index: 2;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 18px;
+            border: 1px dashed #ffb3c1;
+        }
+
+        .envelope-stage.opened .mini-letter-peek {
+            transform: translateY(-95px);
+        }
+
+        /* กระเป๋าซองจดหมายด้านหน้า */
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            border-radius: 16px;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .pocket-left {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--env-side);
+            clip-path: polygon(0 0, 52% 52%, 0 100%);
+        }
+
+        .pocket-right {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--env-side);
+            clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+        }
+
+        .pocket-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--env-front);
+            clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+            filter: drop-shadow(0 -3px 6px rgba(164, 19, 60, 0.1));
+        }
+
+        /* ฝาปิดซองจดหมายด้านบน */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--env-flap);
+            clip-path: polygon(0 0, 100% 0, 50% 56%);
+            transform-origin: top center;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.3s;
+            z-index: 4;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+            filter: drop-shadow(0 4px 6px rgba(164, 19, 60, 0.15));
+        }
+
+        .envelope-stage.opened .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* ตราประทับขี้ผึ้งรูปหัวใจ */
+        .wax-seal {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 64px;
+            height: 64px;
+            background: radial-gradient(circle at 30% 30%, #ff758f, #c9184a);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 15px rgba(201, 24, 74, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+            border: 3px solid #ff8fa3;
+            animation: pulseSeal 1.8s infinite ease-in-out;
+            transition: all 0.4s ease;
+        }
+
+        .envelope-stage.opened .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(1.6);
+            pointer-events: none;
+        }
+
+        @keyframes pulseSeal {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.09); }
+        }
+
+        /* ลายเส้นบรรทัดกระดาษจดหมาย */
+        .lined-paper {
+            background-color: var(--paper-cream);
+            background-image: linear-gradient(#ffe5ec 1px, transparent 1px);
+            background-size: 100% 2.1rem;
+            line-height: 2.1rem;
+        }
+
+        /* เอฟเฟกต์คลิกแล้วเกิดหัวใจเด้ง */
+        .click-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 1.5rem;
+            animation: popHeart 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes popHeart {
+            0% {
+                transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+                opacity: 1;
+            }
+            60% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--tx)), calc(-50% - 90px)) scale(1.3) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+
+        /* คูปองรอยปรุ */
+        .coupon-card {
+            position: relative;
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe3e8 100%);
+            border: 2px dashed #ff758f;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .coupon-card:hover:not(.redeemed) {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 18px rgba(255, 77, 109, 0.18);
+        }
+
+        .coupon-stamp {
+            transform: rotate(-12deg) scale(1.4);
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .coupon-card.redeemed .coupon-stamp {
+            transform: rotate(-12deg) scale(1);
+            opacity: 1;
+        }
+
+        /* แอนิเมชันเปิดการ์ดจดหมายฉบับเต็ม */
+        .letter-reveal {
+            animation: slideUpFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff0f5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ffb3c1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-rose-950 flex flex-col items-center justify-between py-6 px-4 relative">
+
+    <!-- พื้นหลังหัวใจและประกายวิ้งๆ -->
+    <div id="bg-particles-container" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- แถบเครื่องมือด้านบน: ปุ่มเพลงกล่องดนตรี & ปุ่มแก้ไขข้อความ -->
+    <header class="w-full max-w-lg flex items-center justify-between z-20 mb-4">
+        <button id="music-toggle-btn" onclick="toggleMusicBox()" 
+            class="flex items-center gap-2 bg-white/85 backdrop-blur-md border border-pink-200 px-3.5 py-2 rounded-full shadow-sm hover:shadow-md transition active:scale-95 text-xs sm:text-sm font-medium text-rose-600">
+            <span id="music-icon" class="text-base">🎵</span>
+            <span id="music-label">เปิดเพลงกล่องดนตรี</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+            <button onclick="openEditModal()" 
+                class="flex items-center gap-1.5 bg-white/85 backdrop-blur-md border border-pink-200 px-3.5 py-2 rounded-full shadow-sm hover:shadow-md transition active:scale-95 text-xs sm:text-sm font-medium text-rose-600">
+                <span>✏️</span>
+                <span>เขียนข้อความเอง</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ส่วนหลักตรงกลาง -->
+    <main class="w-full max-w-lg flex-1 flex flex-col items-center justify-center z-10 my-auto">
+
+        <!-- หน้าจอที่ 1: ซองจดหมายปิดผนึก -->
+        <section id="envelope-section" class="w-full flex flex-col items-center text-center transition-all duration-500">
+            <div class="mb-6">
+                <span class="inline-block bg-white/80 text-rose-500 text-xs font-semibold px-3 py-1 rounded-full border border-pink-200 shadow-sm mb-2">
+                    ✨ มีพัสดุหัวใจส่งถึงคุณ ✨
+                </span>
+                <h1 class="font-cute text-2xl sm:text-3xl font-bold text-rose-600 drop-shadow-sm">
+                    ถึง... <span id="display-recipient-front" class="underline decoration-wavy decoration-pink-400">คนน่ารักของเค้า</span> 💕
+                </h1>
+                <p class="text-xs sm:text-sm text-rose-400 mt-1">แตะที่ตราหัวใจเพื่อเปิดอ่านจดหมายนะ</p>
+            </div>
+
+            <!-- ตัวซองจดหมาย 3 มิติ -->
+            <div id="envelope-stage" class="envelope-stage my-4" onclick="openEnvelope()">
+                <div class="envelope-wrapper">
+                    <!-- กระดาษที่โผล่ขึ้นตอนเปิดซอง -->
+                    <div class="mini-letter-peek">
+                        <span class="text-2xl">💌</span>
+                        <p class="font-cute text-xs font-bold text-rose-500 mt-1">For You Only</p>
+                        <div class="w-3/4 h-1.5 bg-pink-100 rounded mt-2"></div>
+                        <div class="w-1/2 h-1.5 bg-pink-100 rounded mt-1.5"></div>
+                    </div>
+
+                    <!-- กระเป๋าซองด้านหน้า -->
+                    <div class="envelope-pocket">
+                        <div class="pocket-left"></div>
+                        <div class="pocket-right"></div>
+                        <div class="pocket-bottom"></div>
+                    </div>
+
+                    <!-- ฝาซองด้านบน -->
+                    <div class="envelope-flap"></div>
+
+                    <!-- ตราประทับหัวใจ -->
+                    <div class="wax-seal" title="กดเปิดจดหมาย">
+                        <svg class="w-8 h-8 text-white drop-shadow" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="openEnvelope()" 
+                class="mt-6 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-cute font-bold px-7 py-3 rounded-full shadow-lg shadow-pink-300/60 transform transition active:scale-95 flex items-center gap-2 text-base">
+                <span>กดเปิดจดหมาย</span>
+                <span class="animate-bounce">💌</span>
+            </button>
+        </section>
+
+        <!-- หน้าจอที่ 2: เนื้อหาจดหมายด้านใน + ลูกเล่นจัดเต็ม (ซ่อนอยู่ตอนแรก) -->
+        <section id="letter-content-section" class="hidden w-full letter-reveal space-y-5 pb-8">
+            
+            <!-- การ์ดกระดาษจดหมาย -->
+            <div class="bg-[#fffdf9] rounded-3xl p-5 sm:p-7 shadow-xl shadow-pink-200/60 border-2 border-pink-200 relative overflow-hidden">
+                <!-- สติ๊กเกอร์ตกแต่งมุมกระดาษ -->
+                <div class="absolute -top-2 -right-2 text-3xl rotate-12 opacity-80">🌸</div>
+                <div class="absolute top-3 left-4 flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-300"></span>
+                </div>
+
+                <!-- หัวจดหมาย -->
+                <div class="mt-4 pb-3 border-b-2 border-dashed border-pink-200 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p class="text-xs text-rose-400 font-medium">DATE: <span id="letter-date">วันพิเศษของเรา</span></p>
+                        <h2 class="font-cute text-xl sm:text-2xl font-bold text-rose-600 mt-0.5">
+                            ถึง <span id="display-recipient-inside">คนน่ารักของเค้า</span> 💖
+                        </h2>
+                    </div>
+                    <button id="skip-typewriter-btn" onclick="finishTypewriterNow()" 
+                        class="text-xs bg-pink-100 hover:bg-pink-200 text-rose-600 px-2.5 py-1 rounded-full transition">
+                        อ่านทั้งหมดทันที ⚡
+                    </button>
+                </div>
+
+                <!-- เนื้อหาจดหมาย (พิมพ์ดีดอัตโนมัติ) -->
+                <div class="lined-paper my-4 px-2 py-1 rounded-xl min-h-[160px]">
+                    <p id="typed-message" class="font-handwriting text-lg sm:text-xl text-rose-900 whitespace-pre-line tracking-wide"></p>
+                </div>
+
+                <!-- ลงชื่อผู้ส่ง -->
+                <div class="text-right pt-2 border-t border-pink-100">
+                    <p class="font-cute text-sm text-rose-400">รักและคิดถึงเสมอ,</p>
+                    <p id="display-sender" class="font-cute text-lg font-bold text-rose-600 mt-0.5">แฟนที่น่ารักที่สุดของคุณ 🧸</p>
+                </div>
+            </div>
+
+            <!-- ลูกเล่นที่ 1: คูปองตามใจแฟน (กดเพื่อใช้สิทธิ์ + ปั๊มตรา) -->
+            <div class="bg-white/90 backdrop-blur-md rounded-3xl p-5 shadow-lg shadow-pink-200/40 border border-pink-200">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-cute text-lg font-bold text-rose-600 flex items-center gap-1.5">
+                        <span>🎟️</span> คูปองตามใจแฟน (แตะเพื่อใช้)
+                    </h3>
+                    <span class="text-[11px] bg-rose-100 text-rose-600 px-2.5 py-0.5 rounded-full font-medium">ฟรีตลอดชีพ</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="coupons-grid">
+                    <!-- คูปอง 1 -->
+                    <div onclick="redeemCoupon(this, 'พาไปกินของอร่อย! 🍜')" class="coupon-card rounded-2xl p-3.5 cursor-pointer select-none overflow-hidden">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl bg-white w-10 h-10 rounded-xl flex items-center justify-center shadow-sm">🍜</span>
+                            <div>
+                                <p class="font-cute font-bold text-sm text-rose-700">พาไปกินของอร่อย</p>
+                                <p class="text-[11px] text-rose-400">เลือกร้านได้เลย เค้าเลี้ยงเอง!</p>
+                            </div>
+                        </div>
+                        <div class="coupon-stamp absolute inset-0 bg-rose-500/15 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
+                            <span class="border-2 border-rose-600 text-rose-600 font-cute font-bold text-xs px-2.5 py-1 rounded-lg bg-white/90 shadow">
+                                ใช้สิทธิ์แล้ว ❤️
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- คูปอง 2 -->
+                    <div onclick="redeemCoupon(this, 'ตามใจแฟน 1 วันเต็ม! 👑')" class="coupon-card rounded-2xl p-3.5 cursor-pointer select-none overflow-hidden">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl bg-white w-10 h-10 rounded-xl flex items-center justify-center shadow-sm">👑</span>
+                            <div>
+                                <p class="font-cute font-bold text-sm text-rose-700">ตามใจ 1 วันเต็ม</p>
+                                <p class="text-[11px] text-rose-400">สั่งได้ทุกอย่าง ห้ามบ่น!</p>
+                            </div>
+                        </div>
+                        <div class="coupon-stamp absolute inset-0 bg-rose-500/15 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
+                            <span class="border-2 border-rose-600 text-rose-600 font-cute font-bold text-xs px-2.5 py-1 rounded-lg bg-white/90 shadow">
+                                ใช้สิทธิ์แล้ว ❤️
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- คูปอง 3 -->
+                    <div onclick="redeemCoupon(this, 'กอดแน่นๆ ไม่จำกัดเวลา! 🤗')" class="coupon-card rounded-2xl p-3.5 cursor-pointer select-none overflow-hidden">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl bg-white w-10 h-10 rounded-xl flex items-center justify-center shadow-sm">🤗</span>
+                            <div>
+                                <p class="font-cute font-bold text-sm text-rose-700">กอดแน่นๆ ฟรีไม่อั้น</p>
+                                <p class="text-[11px] text-rose-400">ชาร์จพลังใจได้ตลอด 24 ชม.</p>
+                            </div>
+                        </div>
+                        <div class="coupon-stamp absolute inset-0 bg-rose-500/15 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
+                            <span class="border-2 border-rose-600 text-rose-600 font-cute font-bold text-xs px-2.5 py-1 rounded-lg bg-white/90 shadow">
+                                ใช้สิทธิ์แล้ว ❤️
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- คูปอง 4 -->
+                    <div onclick="redeemCoupon(this, 'ง้อสำเร็จ 100% ทันที! 🏳️')" class="coupon-card rounded-2xl p-3.5 cursor-pointer select-none overflow-hidden">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl bg-white w-10 h-10 rounded-xl flex items-center justify-center shadow-sm">🏳️</span>
+                            <div>
+                                <p class="font-cute font-bold text-sm text-rose-700">ง้อสำเร็จทันที 100%</p>
+                                <p class="text-[11px] text-rose-400">หายงอนปุ๊บ รับจุ๊บปั๊บ!</p>
+                            </div>
+                        </div>
+                        <div class="coupon-stamp absolute inset-0 bg-rose-500/15 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
+                            <span class="border-2 border-rose-600 text-rose-600 font-cute font-bold text-xs px-2.5 py-1 rounded-lg bg-white/90 shadow">
+                                ใช้สิทธิ์แล้ว ❤️
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ลูกเล่นที่ 2: มินิเกมถามใจ "รักเค้ามั้ย?" (ปุ่มไม่รักวิ่งหนี!) -->
+            <div id="love-quiz-card" class="bg-gradient-to-br from-rose-500 to-pink-500 rounded-3xl p-6 text-white text-center shadow-xl shadow-pink-300/50 relative overflow-hidden">
+                <div class="text-3xl mb-1">🥺👉👈</div>
+                <h3 class="font-cute text-xl font-bold mb-1">ถามจริงตอบตรง... รักเค้ามั้ย?</h3>
+                <p id="quiz-subtext" class="text-xs text-pink-100 mb-5">ลองกดปุ่มข้างล่างดูสิ (ห้ามโกหกนะ!)</p>
+
+                <div class="flex items-center justify-center gap-4 min-h-[56px] relative">
+                    <button id="yes-love-btn" onclick="handleLoveYes()" 
+                        class="bg-white text-rose-600 font-cute font-bold px-6 py-2.5 rounded-full shadow-lg hover:bg-pink-50 transition-all duration-200 active:scale-95 z-10 text-sm sm:text-base">
+                        รักที่สุดในโลก 💖
+                    </button>
+
+                    <button id="no-love-btn" onmouseover="dodgeNoButton()" onclick="dodgeNoButton()" ontouchstart="dodgeNoButton()"
+                        class="bg-rose-800/40 text-white border border-white/40 font-cute px-5 py-2.5 rounded-full text-sm transition-all duration-150">
+                        ไม่รัก 😜
+                    </button>
+                </div>
+            </div>
+
+            <!-- ปุ่มปิดซองจดหมายกลับไปดูใหม่ -->
+            <div class="text-center pt-2">
+                <button onclick="resetEnvelope()" class="text-xs text-rose-400 hover:text-rose-600 underline font-medium">
+                    🔄 พับจดหมายเก็บใส่ซองอีกครั้ง
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ส่วนท้าย -->
+    <footer class="text-center text-[11px] text-rose-400/80 z-10 mt-4">
+        แตะตรงไหนก็ได้บนหน้าจอเพื่อโปรยหัวใจ 💕
+    </footer>
+
+    <!-- Modal: ป๊อปอัปแสดงความยินดีเมื่อตอบว่ารัก / ใช้คูปอง -->
+    <div id="sweet-modal" class="fixed inset-0 bg-rose-950/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-2 border-pink-200 transform transition-all scale-95" id="sweet-modal-box">
+            <div id="modal-emoji" class="text-5xl mb-3 animate-bounce">🥰</div>
+            <h3 id="modal-title" class="font-cute text-2xl font-bold text-rose-600 mb-2">เย้! เค้าก็รักเธอที่สุด!</h3>
+            <p id="modal-desc" class="text-sm text-rose-800/80 leading-relaxed mb-5">
+                แคปหน้าจอนี้ส่งมาอวดเค้าด้วยนะ จะได้ให้รางวัลเป็นกอดแน่นๆ 1 ที!
+            </p>
+            <button onclick="closeSweetModal()" 
+                class="w-full bg-gradient-to-r from-rose-500 to-pink-500 text-white font-cute font-bold py-2.5 rounded-full shadow-md hover:opacity-95 transition active:scale-95">
+                น่ารักที่สุดเลย 💖
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal: โหมดแก้ไขข้อความเอง (สำหรับคนส่งปรับแต่งก่อนส่งให้แฟน) -->
+    <div id="edit-modal" class="fixed inset-0 bg-rose-950/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-pink-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-pink-100 mb-4">
+                <h3 class="font-cute text-xl font-bold text-rose-600">✏️ ปรับแต่งจดหมายของคุณ</h3>
+                <button onclick="closeEditModal()" class="text-rose-400 hover:text-rose-600 text-xl font-bold px-2">&times;</button>
+            </div>
+
+            <div class="space-y-3 text-left">
+                <div>
+                    <label class="block text-xs font-semibold text-rose-500 mb-1">ชื่อคนรับ (ชื่อแฟน)</label>
+                    <input id="input-recipient" type="text" placeholder="เช่น ที่รักของเค้า / น้องบี๋" 
+                        class="w-full px-3.5 py-2 rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400 text-sm bg-pink-50/30">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-rose-500 mb-1">ข้อความในจดหมาย</label>
+                    <textarea id="input-message" rows="5" placeholder="เขียนความในใจตรงนี้ได้เลย..." 
+                        class="w-full px-3.5 py-2 rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400 text-sm bg-pink-50/30 font-handwriting text-base"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-rose-500 mb-1">ลงชื่อคนส่ง (ชื่อคุณ)</label>
+                    <input id="input-sender" type="text" placeholder="เช่น แฟนสุดหล่อของคุณ" 
+                        class="w-full px-3.5 py-2 rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400 text-sm bg-pink-50/30">
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-col sm:flex-row gap-2">
+                <button onclick="saveCustomLetter()" 
+                    class="flex-1 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-cute font-bold py-2.5 rounded-xl shadow hover:opacity-95 transition text-sm">
+                    บันทึก & ดูตัวอย่าง 💌
+                </button>
+                <button onclick="copyShareableLink()" 
+                    class="flex-1 bg-pink-100 text-rose-600 font-cute font-bold py-2.5 rounded-xl hover:bg-pink-200 transition text-sm">
+                    คัดลอกลิงก์ส่งให้แฟน 🔗
+                </button>
+            </div>
+            <p id="copy-feedback" class="text-center text-xs text-emerald-600 font-medium mt-2 hidden">
+                ✅ คัดลอกลิงก์เรียบร้อย! เอาไปวางส่งในแชทให้แฟนได้เลย
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. ข้อมูลเริ่มต้นของจดหมาย (สามารถแก้ผ่าน URL หรือหน้าเว็บได้)
+        // ==========================================
+        const defaultLetterData = {
+            recipient: "คนน่ารักของเค้า",
+            message: "ขอบคุณที่เข้ามาเป็นรอยยิ้มและความสุขในทุกๆ วันของเค้านะ 💖\n\nไม่ว่าวันไหนจะเหนื่อยหรือเจอเรื่องอะไร แค่มีเธออยู่ข้างๆ ทุกอย่างก็ดีขึ้นหมดเลย ขอบคุณที่คอยดูแลและน่ารักกับเค้าเสมอมา\n\nอยู่เป็นความน่ารักของเค้าแบบนี้ไปนานๆ นะ รักเธอที่สุดในโลกเลย! 🥰✨",
+            sender: "แฟนที่รักเธอที่สุด 🧸"
+        };
+
+        let letterData = { ...defaultLetterData };
+        let isEnvelopeOpened = false;
+        let typewriterTimer = null;
+        let currentCharIndex = 0;
+
+        // ==========================================
+        // 2. ระบบเสียงกล่องดนตรี (Web Audio API - ไม่ต้องพึ่งไฟล์เสียงภายนอก)
+        // ==========================================
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let melodyInterval = null;
+        let noteStep = 0;
+
+        // ทำนองเพลงรักหวานๆ สไตล์กล่องดนตรี (โน้ตความถี่ Hz)
+        const musicBoxMelody = [
+            523.25, 659.25, 783.99, 1046.50, // C5 E5 G5 C6
+            987.77, 783.99, 659.25, 783.99,  // B5 G5 E5 G5
+            587.33, 698.46, 880.00, 1174.66, // D5 F5 A5 D6
+            1046.50, 880.00, 783.99, 659.25, // C6 A5 G5 E5
+            523.25, 659.25, 880.00, 783.99,  // C5 E5 A5 G5
+            698.46, 659.25, 587.33, 523.25   // F5 E5 D5 C5
+        ];
+
+        function playMusicBoxNote(freq) {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            // เสียงใสกังวานแบบกล่องดนตรี
+            gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.03);
+            gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.1);
+
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.15);
+        }
+
+        function toggleMusicBox() {
+            const btn = document.getElementById('music-toggle-btn');
+            const label = document.getElementById('music-label');
+            const icon = document.getElementById('music-icon');
+
+            if (!isMusicPlaying) {
+                isMusicPlaying = true;
+                label.textContent = 'กำลังเล่นเพลงรัก...';
+                icon.textContent = '🎶';
+                btn.classList.add('bg-rose-100', 'border-rose-300');
+
+                playMusicBoxNote(musicBoxMelody[noteStep % musicBoxMelody.length]);
+                noteStep++;
+
+                melodyInterval = setInterval(() => {
+                    playMusicBoxNote(musicBoxMelody[noteStep % musicBoxMelody.length]);
+                    noteStep++;
+                }, 520);
+            } else {
+                isMusicPlaying = false;
+                label.textContent = 'เปิดเพลงกล่องดนตรี';
+                icon.textContent = '🎵';
+                btn.classList.remove('bg-rose-100', 'border-rose-300');
+                clearInterval(melodyInterval);
+            }
+        }
+
+        // ==========================================
+        // 3. ระบบสร้างพื้นหลังหัวใจลอย & คลิกตรงไหนก็ได้หัวใจเด้ง
+        // ==========================================
+        function createBackgroundParticles() {
+            const container = document.getElementById('bg-particles-container');
+            const symbols = ['💖', '💕', '🌸', '✨', '💗', '🤍'];
+            
+            for (let i = 0; i < 18; i++) {
+                const el = document.createElement('div');
+                el.className = 'bg-particle';
+                el.textContent = symbols[i % symbols.length];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.fontSize = (Math.random() * 14 + 12) + 'px';
+                el.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                el.style.animationDelay = (Math.random() * 10) + 's';
+                container.appendChild(el);
+            }
+        }
+
+        function spawnClickHeart(x, y, count = 3) {
+            const emojis = ['❤️', '💖', '💕', '✨', '🥰', '🌸'];
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'click-heart';
+                heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                
+                const tx = (Math.random() - 0.5) * 120;
+                const rot = (Math.random() - 0.5) * 60;
+                
+                heart.style.left = x + 'px';
+                heart.style.top = y + 'px';
+                heart.style.setProperty('--tx', `${tx}px`);
+                heart.style.setProperty('--rot', `${rot}deg`);
+                
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 1000);
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            // ไม่สร้างหัวใจซ้ำซ้อนถ้ากดใน input
+            if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                spawnClickHeart(e.clientX, e.clientY, 2);
+            }
+        });
+
+        // ==========================================
+        // 4. การเปิดซองจดหมาย & เอฟเฟกต์พิมพ์ดีด
+        // ==========================================
+        function openEnvelope() {
+            if (isEnvelopeOpened) return;
+            isEnvelopeOpened = true;
+
+            // เล่นเสียงโน้ตหวานๆ ตอนเปิดซอง
+            try {
+                playMusicBoxNote(523.25);
+                setTimeout(() => playMusicBoxNote(659.25), 120);
+                setTimeout(() => playMusicBoxNote(783.99), 240);
+                setTimeout(() => playMusicBoxNote(1046.50), 360);
+            } catch (e) {}
+
+            const stage = document.getElementById('envelope-stage');
+            stage.classList.add('opened');
+
+            // โปรยหัวใจฉลองกลางจอ
+            const rect = stage.getBoundingClientRect();
+            spawnClickHeart(rect.left + rect.width / 2, rect.top + rect.height / 2, 18);
+
+            // รอแอนิเมชันเปิดฝาซองเสร็จ แล้วสลับไปหน้ากระดาษจดหมายฉบับเต็ม
+            setTimeout(() => {
+                document.getElementById('envelope-section').classList.add('hidden');
+                document.getElementById('letter-content-section').classList.remove('hidden');
+                startTypewriter();
+            }, 1150);
+        }
+
+        function startTypewriter() {
+            const targetEl = document.getElementById('typed-message');
+            const skipBtn = document.getElementById('skip-typewriter-btn');
+            targetEl.textContent = '';
+            currentCharIndex = 0;
+            skipBtn.classList.remove('hidden');
+
+            clearInterval(typewriterTimer);
+            typewriterTimer = setInterval(() => {
+                if (currentCharIndex < letterData.message.length) {
+                    targetEl.textContent += letterData.message.charAt(currentCharIndex);
+                    currentCharIndex++;
+                } else {
+                    clearInterval(typewriterTimer);
+                    skipBtn.classList.add('hidden');
+                }
+            }, 42);
+        }
+
+        function finishTypewriterNow() {
+            clearInterval(typewriterTimer);
+            document.getElementById('typed-message').textContent = letterData.message;
+            document.getElementById('skip-typewriter-btn').classList.add('hidden');
+        }
+
+        function resetEnvelope() {
+            isEnvelopeOpened = false;
+            clearInterval(typewriterTimer);
+            document.getElementById('envelope-stage').classList.remove('opened');
+            document.getElementById('letter-content-section').classList.add('hidden');
+            document.getElementById('envelope-section').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 5. ลูกเล่นคูปองตามใจแฟน & มินิเกมถามใจ
+        // ==========================================
+        function redeemCoupon(cardEl, couponTitle) {
+            if (cardEl.classList.contains('redeemed')) {
+                showSweetModal('🎟️', 'ใช้สิทธิ์คูปองนี้ไปแล้วน้า!', `คูปอง "${couponTitle}" ถูกบันทึกไว้แล้ว แคปหน้าจอไปทวงแฟนได้เลย!`);
+                return;
+            }
+            cardEl.classList.add('redeemed');
+            const rect = cardEl.getBoundingClientRect();
+            spawnClickHeart(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
+            
+            setTimeout(() => {
+                showSweetModal('🎉', 'ใช้คูปองสำเร็จ!', `เย้! คุณได้ใช้สิทธิ์ "${couponTitle}" เรียบร้อยแล้ว แคปหน้าจอนี้ส่งให้แฟนดูเลย! 💖`);
+            }, 350);
+        }
+
+        let dodgeCount = 0;
+        const funnyTexts = [
+            "กดไม่โดนหรอก แบร่! 😜",
+            "แน่ะ! จะกดปุ่มนี้จริงหรอ 🥺",
+            "ปุ่มนี้เสีย กดปุ่มสีขาวสิ! 💕",
+            "หนีเร็ววว กดไม่ทันหรอก 🏃‍♂️💨",
+            "ยอมแพ้แล้วกด 'รักที่สุด' เถอะ 🥰"
+        ];
+
+        function dodgeNoButton() {
+            const noBtn = document.getElementById('no-love-btn');
+            const yesBtn = document.getElementById('yes-love-btn');
+            const subtext = document.getElementById('quiz-subtext');
+
+            dodgeCount++;
+            // สุ่มย้ายตำแหน่งปุ่ม "ไม่รัก" ภายในกรอบการ์ด
+            const randomX = (Math.random() - 0.5) * 160;
+            const randomY = (Math.random() - 0.5) * 75;
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+
+            // ขยายปุ่ม "รักที่สุดในโลก" ให้ใหญ่ขึ้นเรื่อยๆ
+            const newScale = Math.min(1 + dodgeCount * 0.12, 1.65);
+            yesBtn.style.transform = `scale(${newScale})`;
+
+            subtext.textContent = funnyTexts[(dodgeCount - 1) % funnyTexts.length];
+        }
+
+        function handleLoveYes() {
+            // ระเบิดหัวใจทั่วหน้าจอ
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => {
+                    spawnClickHeart(
+                        Math.random() * window.innerWidth,
+                        Math.random() * window.innerHeight * 0.7 + 100,
+                        10
+                    );
+                }, i * 120);
+            }
+
+            showSweetModal(
+                '🥰💖',
+                'เค้าก็รักเธอที่สุดในโลก!',
+                'ขอบคุณที่รักกันนะคนเก่ง แคปหน้าจอนี้ส่งมาอวดเค้าหน่อย เดี๋ยวให้รางวัลเป็นกอดแน่นๆ 100 ทีเลย!'
+            );
+        }
+
+        function showSweetModal(emoji, title, desc) {
+            document.getElementById('modal-emoji').textContent = emoji;
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = desc;
+
+            const modal = document.getElementById('sweet-modal');
+            const box = document.getElementById('sweet-modal-box');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                box.classList.remove('scale-95');
+                box.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeSweetModal() {
+            const modal = document.getElementById('sweet-modal');
+            const box = document.getElementById('sweet-modal-box');
+            box.classList.remove('scale-100');
+            box.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 150);
+        }
+
+        // ==========================================
+        // 6. โหมดแก้ไขข้อความ & สร้างลิงก์แชร์ให้แฟน
+        // ==========================================
+        function applyLetterDataToUI() {
+            document.getElementById('display-recipient-front').textContent = letterData.recipient;
+            document.getElementById('display-recipient-inside').textContent = letterData.recipient;
+            document.getElementById('display-sender').textContent = letterData.sender;
+
+            // ตั้งวันที่ปัจจุบันภาษาไทยแบบน่ารัก
+            const today = new Date();
+            const thaiMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+            document.getElementById('letter-date').textContent = `${today.getDate()} ${thaiMonths[today.getMonth()]} ${today.getFullYear() + 543}`;
+        }
+
+        function openEditModal() {
+            document.getElementById('input-recipient').value = letterData.recipient;
+            document.getElementById('input-message').value = letterData.message;
+            document.getElementById('input-sender').value = letterData.sender;
+            document.getElementById('copy-feedback').classList.add('hidden');
+
+            const modal = document.getElementById('edit-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveCustomLetter() {
+            const rec = document.getElementById('input-recipient').value.trim();
+            const msg = document.getElementById('input-message').value.trim();
+            const snd = document.getElementById('input-sender').value.trim();
+
+            if (rec) letterData.recipient = rec;
+            if (msg) letterData.message = msg;
+            if (snd) letterData.sender = snd;
+
+            applyLetterDataToUI();
+            closeEditModal();
+            resetEnvelope();
+        }
+
+        function copyShareableLink() {
+            // บันทึกค่าล่าสุดก่อนสร้างลิงก์
+            const rec = document.getElementById('input-recipient').value.trim() || defaultLetterData.recipient;
+            const msg = document.getElementById('input-message').value.trim() || defaultLetterData.message;
+            const snd = document.getElementById('input-sender').value.trim() || defaultLetterData.sender;
+
+            letterData = { recipient: rec, message: msg, sender: snd };
+            applyLetterDataToUI();
+
+            const url = new URL(window.location.href.split('?')[0]);
+            url.searchParams.set('to', rec);
+            url.searchParams.set('msg', msg);
+            url.searchParams.set('from', snd);
+
+            // คัดลอกลงคลิปบอร์ดอย่างปลอดภัย
+            const tempInput = document.createElement('input');
+            tempInput.value = url.toString();
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            document.getElementById('copy-feedback').classList.remove('hidden');
+        }
+
+        function loadFromURLParams() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('to')) letterData.recipient = params.get('to');
+                if (params.has('msg')) letterData.message = params.get('msg');
+                if (params.has('from')) letterData.sender = params.get('from');
+            } catch (e) {}
+        }
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จ
+        window.onload = function () {
+            loadFromURLParams();
+            applyLetterDataToUI();
+            createBackgroundParticles();
+        };
+    </script>
+</body>
+</html>
